@@ -1146,10 +1146,6 @@ function App() {
             <span>Cave Privée</span>
           </div>
         </div>
-        <button className="scan-cta" onClick={() => setScanOpen(true)}>
-          <Camera size={20} />
-          Scan bottle
-        </button>
         <nav>
           <NavButton icon={<LayoutGrid />} active={view === "dashboard"} onClick={() => setView("dashboard")}>Overview</NavButton>
           <NavButton icon={<Wine />} active={view === "cellars"} onClick={() => setView("cellars")}>Cellars</NavButton>
