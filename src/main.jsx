@@ -3,7 +3,6 @@ import { createRoot } from "react-dom/client";
 import {
   Archive as ArchiveIcon,
   BadgeDollarSign,
-  Barcode,
   BookOpen,
   Camera,
   CalendarDays,
@@ -1034,7 +1033,7 @@ function App() {
       quantity: Number(draft.quantity || 1),
       estimatedPrice: Number(draft.estimatedPrice || 0),
       averagePrice: Number(draft.estimatedPrice || 0),
-      notes: draft.notes || "Added from scan flow.",
+      notes: draft.notes || "",
       acquiredNotes: draft.acquiredNotes || "",
       frontPhoto: draft.frontPhoto || "",
       backPhoto: draft.backPhoto || "",
@@ -2492,7 +2491,7 @@ function Collection({ wines, filters, setFilters, openWine }) {
           ))}
         </div>
       ) : (
-        <EmptyState title="No wines match those filters" body="Clear a field or add a bottle from the scan flow." />
+        <EmptyState title="No wines match those filters" body="Clear a field or add a bottle with the + button." />
       )}
     </div>
   );
@@ -3030,7 +3029,6 @@ function ArchiveCard({ entry, onRestore }) {
 }
 
 function ScanDrawer({ wines, onClose, onSave }) {
-  const [mode, setMode] = useState("label");
   const [draft, setDraft] = useState({
     producer: "",
     wineName: "",
@@ -3044,24 +3042,10 @@ function ScanDrawer({ wines, onClose, onSave }) {
     acquiredNotes: "",
     notes: "",
   });
-  const [cameraActive, setCameraActive] = useState(false);
   const [saving, setSaving] = useState(false);
   const [photoStatus, setPhotoStatus] = useState("idle");
-  const videoRef = useRef(null);
 
   const placement = useMemo(() => suggestPlacement(wines, draft), [wines, draft]);
-
-  async function startCamera() {
-    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-    if (videoRef.current) videoRef.current.srcObject = stream;
-    setCameraActive(true);
-  }
-
-  function stopCamera() {
-    const stream = videoRef.current?.srcObject;
-    stream?.getTracks().forEach((track) => track.stop());
-    setCameraActive(false);
-  }
 
   async function handlePhotoSelect(event) {
     const file = event.target.files?.[0];
@@ -3088,29 +3072,21 @@ function ScanDrawer({ wines, onClose, onSave }) {
         <div className="drawer-header">
           <div>
             <p className="eyebrow">Add bottle</p>
-            <h2>Scan or enter details</h2>
+            <h2>Enter details</h2>
           </div>
-          <button className="close-button" onClick={() => { stopCamera(); onClose(); }}><X size={18} /></button>
-        </div>
-
-        <div className="mode-switch">
-          <button className={mode === "label" ? "active" : ""} onClick={() => setMode("label")}><Camera size={17} /> Label</button>
-          <button className={mode === "barcode" ? "active" : ""} onClick={() => setMode("barcode")}><Barcode size={17} /> Barcode</button>
+          <button className="close-button" onClick={onClose}><X size={18} /></button>
         </div>
 
         <div className="camera-box">
           {draft.frontPhoto ? (
             <img src={photoUrl(draft.frontPhoto)} alt="Selected bottle" style={{ maxHeight: 160, borderRadius: 8 }} />
-          ) : cameraActive ? (
-            <video ref={videoRef} autoPlay playsInline />
           ) : (
-            <div><Camera size={34} /><p>{mode === "label" ? "Capture the front or back label." : "Point at a barcode."}</p></div>
+            <div><Camera size={34} /><p>Add a photo of the label (optional).</p></div>
           )}
           <div className="scan-stack">
-            <button type="button" onClick={cameraActive ? stopCamera : startCamera}>{cameraActive ? "Stop camera" : "Use camera"}</button>
             <label className="file-button">
               {photoStatus === "uploading" ? "Uploading..." : "Upload photo"}
-              <input type="file" accept="image/*" capture="environment" onChange={handlePhotoSelect} />
+              <input type="file" accept="image/*" onChange={handlePhotoSelect} />
             </label>
           </div>
           {photoStatus === "error" && <p className="form-note">Photo upload failed. You can still save the wine without a photo.</p>}
